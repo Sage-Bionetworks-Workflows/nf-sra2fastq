@@ -1,6 +1,6 @@
-# Sage-Bionetworks-Workflows/sra2fastq: Documentation
+# Sage-Bionetworks-Workflows/nf-sra2fastq: Documentation
 
-The Sage-Bionetworks-Workflows/sra2fastq documentation is split into the following pages:
+The Sage-Bionetworks-Workflows/nf-sra2fastq documentation is split into the following pages:
 
 - [Usage](usage.md)
   - An overview of how the pipeline works, how to run it and a description of all of the different command-line flags.

@@ -1,61 +1,52 @@
-# Sage-Bionetworks-Workflows/sra2fastq: Usage
+# Sage-Bionetworks-Workflows/nf-sra2fastq: Usage
 
 > _Documentation of pipeline parameters is generated automatically from the pipeline schema and can no longer be found in markdown files._
 
 ## Introduction
 
-<!-- TODO nf-core: Add documentation about anything specific to running your pipeline. For general topics, please point to (and add to) the main nf-core website. -->
+nf-sra2fastq converts `.sra` files you already have into checked, paired FASTQs. It does not download runs from NCBI; use [nf-core/fetchngs](https://nf-co.re/fetchngs) for that.
 
 ## Samplesheet input
 
-You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row as shown in the examples below.
+The samplesheet is a CSV with a header row and one row per SRA run:
 
 ```bash
 --input '[path to samplesheet file]'
 ```
 
-### Multiple runs of the same sample
-
-The `sample` identifiers have to be the same when you have re-sequenced the same sample more than once e.g. to increase sequencing depth. The pipeline will concatenate the raw reads before performing any downstream analysis. Below is an example for the same sample sequenced across 3 lanes:
-
 ```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L003_R1_001.fastq.gz,AEG588A1_S1_L003_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L004_R1_001.fastq.gz,AEG588A1_S1_L004_R2_001.fastq.gz
+sample,sra
+SRR24445617,s3://my-bucket/synstage/syn78553410/SRR24445617.sra
+SRR22257131,s3://my-bucket/synstage/syn78525601/SRR22257131.sra
 ```
 
-### Full samplesheet
+| Column   | Description                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------ |
+| `sample` | The run accession. It names the outputs (`<sample>_1.fastq.gz`, `<sample>_2.fastq.gz`) and must be unique.   |
+| `sra`    | Path or URL of the run's `.sra` file: SRA's normalized run file, as served at `https://sra-pub-run-odp.s3.amazonaws.com/sra/<run>/<run>`. |
 
-The pipeline will auto-detect whether a sample is single- or paired-end using the information provided in the samplesheet. The samplesheet can have as many columns as you desire, however, there is a strict requirement for the first 3 columns to match those defined in the table below.
+Every run is treated as paired: `fasterq-dump --split-files --include-technical` writes one FASTQ per read.
 
-A final samplesheet file consisting of both single- and paired-end data may look something like the one below. This is for 6 samples, where `TREATMENT_REP3` has been sequenced twice.
+## Converting `.sra` files registered in Synapse
 
-```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP2,AEG588A2_S2_L002_R1_001.fastq.gz,AEG588A2_S2_L002_R2_001.fastq.gz
-CONTROL_REP3,AEG588A3_S3_L002_R1_001.fastq.gz,AEG588A3_S3_L002_R2_001.fastq.gz
-TREATMENT_REP1,AEG588A4_S4_L003_R1_001.fastq.gz,
-TREATMENT_REP2,AEG588A5_S5_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L004_R1_001.fastq.gz,
-```
+On Sage's Seqera Platform, a Synapse round trip is three runs in the same workspace:
 
-| Column    | Description                                                                                                                                                                            |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sample`  | Custom sample name. This entry will be identical for multiple sequencing libraries/runs from the same sample. Spaces in sample names are automatically converted to underscores (`_`). |
-| `fastq_1` | Full path to FastQ file for Illumina short reads 1. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
-| `fastq_2` | Full path to FastQ file for Illumina short reads 2. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
+1. **Stage.** Run [nf-synapse](https://github.com/Sage-Bionetworks-Workflows/nf-synapse) with `--entry synstage` and `--input` a samplesheet whose `sra` column holds `syn://<synID>` URIs. It downloads each file into the workspace's bucket and writes the same samplesheet with `s3://` paths, by default under `synstage/` next to the input.
+2. **Convert.** Run this pipeline with `-profile sage`, `--input` the staged samplesheet, and `--outdir` a prefix in the workspace's `-tower-bucket` (not `-scratch`, which deletes files after 30–90 days).
+3. **Index.** Run nf-synapse with `--entry synindex`, `--s3_prefix <outdir>/fastq/` and `--parent_id` the Synapse folder for the FASTQs. SYNINDEX recreates the bucket's folder structure under that folder.
 
-An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.
+SYNSTAGE and SYNINDEX need a Synapse personal access token as the `SYNAPSE_AUTH_TOKEN` workspace secret. This pipeline does not touch Synapse.
+
+### Resources
+
+`fasterq-dump` writes each run uncompressed, plus temporary files, before `pigz` compresses it: a 36 GB scRNA-seq `.sra` expands to about 460 GB of FASTQ, so it needs several hundred GB of task disk. `SRATOOLS_FASTERQDUMP` uses nf-core's `process_medium` label (6 CPUs, 36 GB).
 
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:
 
 ```bash
-nextflow run Sage-Bionetworks-Workflows/sra2fastq --input ./samplesheet.csv --outdir ./results  -profile docker
+nextflow run Sage-Bionetworks-Workflows/nf-sra2fastq --input ./samplesheet.csv --outdir ./results  -profile docker
 ```
 
 This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
@@ -79,7 +70,7 @@ Pipeline settings can be provided in a `yaml` or `json` file via `-params-file <
 The above pipeline run specified with a params file in yaml format:
 
 ```bash
-nextflow run Sage-Bionetworks-Workflows/sra2fastq -profile docker -params-file params.yaml
+nextflow run Sage-Bionetworks-Workflows/nf-sra2fastq -profile docker -params-file params.yaml
 ```
 
 with:
@@ -97,14 +88,14 @@ You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-c
 When you run the above command, Nextflow automatically pulls the pipeline code from GitHub and stores it as a cached version. When running the pipeline after this, it will always use the cached version if available - even if the pipeline has been updated since. To make sure that you're running the latest version of the pipeline, make sure that you regularly update the cached version of the pipeline:
 
 ```bash
-nextflow pull Sage-Bionetworks-Workflows/sra2fastq
+nextflow pull Sage-Bionetworks-Workflows/nf-sra2fastq
 ```
 
 ### Reproducibility
 
 It is a good idea to specify the pipeline version when running the pipeline on your data. This ensures that a specific version of the pipeline code and software are used when you run your pipeline. If you keep using the same tag, you'll be running the same version of the pipeline, even if there have been changes to the code since.
 
-First, go to the [Sage-Bionetworks-Workflows/sra2fastq releases page](https://github.com/Sage-Bionetworks-Workflows/sra2fastq/releases) and find the latest pipeline version - numeric only (eg. `1.3.1`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.3.1`. Of course, you can switch to another version by changing the number after the `-r` flag.
+First, go to the [Sage-Bionetworks-Workflows/nf-sra2fastq releases page](https://github.com/Sage-Bionetworks-Workflows/nf-sra2fastq/releases) and find the latest pipeline version - numeric only (eg. `1.3.1`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.3.1`. Of course, you can switch to another version by changing the number after the `-r` flag.
 
 This version number will be logged in reports when you run the pipeline, so that you'll know what you used when you look back in the future.
 

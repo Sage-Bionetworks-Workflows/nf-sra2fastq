@@ -1,4 +1,4 @@
-# Sage-Bionetworks-Workflows/sra2fastq: Output
+# Sage-Bionetworks-Workflows/nf-sra2fastq: Output
 
 ## Introduction
 
@@ -6,18 +6,34 @@ This document describes the output produced by the pipeline.
 
 The directories listed below will be created in the results directory after the pipeline has finished. All paths are relative to the top-level results directory.
 
-<!-- TODO nf-core: Write this documentation describing your workflow's output -->
-
 ## Pipeline overview
 
 The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes data using the following steps:
 
-
+- [FASTQ files](#fastq-files) - each run's two FASTQs, published only after they pass the count check
+- [Manifest](#manifest) - each FASTQ's MD5 and size
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
 
+### FASTQ files
 
+<details markdown="1">
+<summary>Output files</summary>
 
+- `fastq/`
+  - `<sample>_1.fastq.gz`, `<sample>_2.fastq.gz`: the run's reads, from `fasterq-dump --split-files --include-technical`, compressed with `pigz --no-name`.
 
+</details>
+
+Each FASTQ holds as many reads as the `.sra` has spots, and the two together hold its bases, both as `sra-stat` reports them.
+
+### Manifest
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `manifest/fastq.csv`: one row per FASTQ, with `Run`, `Read` (`1` or `2`), `Filename`, `Checksum` (MD5) and `Size` (bytes).
+
+</details>
 
 ### Pipeline information
 

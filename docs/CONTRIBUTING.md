@@ -3,15 +3,15 @@ title: Contributing
 markdownPlugin: checklist
 ---
 
-# `Sage-Bionetworks-Workflows/sra2fastq`: Contributing guidelines
+# `Sage-Bionetworks-Workflows/nf-sra2fastq`: Contributing guidelines
 
 Hi there!
-Thanks for taking an interest in improving Sage-Bionetworks-Workflows/sra2fastq.
+Thanks for taking an interest in improving Sage-Bionetworks-Workflows/nf-sra2fastq.
 
-This page describes the recommended nf-core way to contribute to both Sage-Bionetworks-Workflows/sra2fastq and nf-core pipelines in general, including:
+This page describes the recommended nf-core way to contribute to both Sage-Bionetworks-Workflows/nf-sra2fastq and nf-core pipelines in general, including:
 
 - [General contribution guidelines](#general-contribution-guidelines): common procedures or guides across all nf-core pipelines.
-- [Pipeline-specific contribution guidelines](#pipeline-specific-contribution-guidelines): procedures or guides specific to the development conventions of Sage-Bionetworks-Workflows/sra2fastq.
+- [Pipeline-specific contribution guidelines](#pipeline-specific-contribution-guidelines): procedures or guides specific to the development conventions of Sage-Bionetworks-Workflows/nf-sra2fastq.
 
 ## General contribution guidelines
 
@@ -20,8 +20,8 @@ This page describes the recommended nf-core way to contribute to both Sage-Bione
 To contribute code to any nf-core pipeline:
 
 - [ ] Ensure you have Nextflow, nf-core tools, and nf-test installed. See the [nf-core/tools repository](https://github.com/nf-core/tools) for instructions.
-- [ ] Check whether a GitHub [issue](https://github.com/Sage-Bionetworks-Workflows/sra2fastq/issues) about your idea already exists. If an issue does not exist, create one so that others are aware you are working on it.
-- [ ] [Fork](https://help.github.com/en/github/getting-started-with-github/fork-a-repo) the [Sage-Bionetworks-Workflows/sra2fastq repository](https://github.com/Sage-Bionetworks-Workflows/sra2fastq) to your GitHub account.
+- [ ] Check whether a GitHub [issue](https://github.com/Sage-Bionetworks-Workflows/nf-sra2fastq/issues) about your idea already exists. If an issue does not exist, create one so that others are aware you are working on it.
+- [ ] [Fork](https://help.github.com/en/github/getting-started-with-github/fork-a-repo) the [Sage-Bionetworks-Workflows/nf-sra2fastq repository](https://github.com/Sage-Bionetworks-Workflows/nf-sra2fastq) to your GitHub account.
 - [ ] Create a branch on your forked repository and make your changes following [pipeline conventions](#pipeline-contribution-conventions) (if applicable).
 - [ ] To fix major bugs, name your branch `patch` and follow the [patch release](#patch-release) process.
 - [ ] Update relevant documentation within the `docs/` folder, use nf-core/tools to update `nextflow_schema.json`, and update `CITATIONS.md`.
@@ -30,10 +30,6 @@ To contribute code to any nf-core pipeline:
 - [ ] Submit a pull request (PR) against the `dev` branch and request a review.
 
 If you are not used to this workflow with Git, see the [GitHub documentation](https://help.github.com/en/github/collaborating-with-issues-and-pull-requests) or [Git resources](https://try.github.io/) for more information.
-
-
-
-
 
 ### Testing
 
@@ -86,7 +82,7 @@ These tests are run with the latest available version of Nextflow and the minimu
 
 ### Pipeline contribution conventions
 
-nf-core semi-standardises how you write code and other contributions to make the Sage-Bionetworks-Workflows/sra2fastq code and processing logic more understandable for new contributors and to ensure quality.
+nf-core semi-standardises how you write code and other contributions to make the Sage-Bionetworks-Workflows/nf-sra2fastq code and processing logic more understandable for new contributors and to ensure quality.
 
 #### Add a new pipeline step
 
@@ -153,4 +149,4 @@ If you update images or graphics, follow the nf-core [style guidelines](https://
 
 ## Pipeline specific contribution guidelines
 
-<!-- TODO nf-core: Add any pipeline specific contribution guidelines here, such as coding styles, procedures, checklists etc. -->
+Local modules live in `modules/local/`. nf-core modules are installed and updated with `nf-core modules install` and `nf-core modules update`, never edited by hand.

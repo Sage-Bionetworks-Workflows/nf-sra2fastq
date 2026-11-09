@@ -1,9 +1,9 @@
 #!/usr/bin/env nextflow
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    Sage-Bionetworks-Workflows/sra2fastq
+    Sage-Bionetworks-Workflows/nf-sra2fastq
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    Github : https://github.com/Sage-Bionetworks-Workflows/sra2fastq
+    Github : https://github.com/Sage-Bionetworks-Workflows/nf-sra2fastq
 ----------------------------------------------------------------------------------------
 */
 

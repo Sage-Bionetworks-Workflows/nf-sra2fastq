@@ -14,6 +14,8 @@ lint:
     - docs/README.md
     - assets/sendmail_template.txt
     - docs/CONTRIBUTING.md
+    - .github/ISSUE_TEMPLATE/config.yml
+    - LICENSE
   nextflow_config:
     - manifest.name
     - manifest.homePage
@@ -23,6 +25,9 @@ lint:
     - assets/nf-core-sra2fastq_logo_light.png
     - docs/images/nf-core-sra2fastq_logo_light.png
     - docs/images/nf-core-sra2fastq_logo_dark.png
+    - assets/nf-core-nf-sra2fastq_logo_light.png
+    - docs/images/nf-core-nf-sra2fastq_logo_light.png
+    - docs/images/nf-core-nf-sra2fastq_logo_dark.png
     - .github/ISSUE_TEMPLATE/config.yml
     - .github/workflows/awstest.yml
     - .github/workflows/awsfulltest.yml
@@ -41,7 +46,7 @@ template:
   author: Richard Abdill
   version: 1.0.0dev
   force: true
-  outdir: /private/tmp/claude-503/-Users-rabdill-code-synapse-seek/630490ff-7a77-4502-a652-d1a81ee26ca6/scratchpad/nfcore/nf-sra2fastq
+  outdir: .
   skip_features:
     - igenomes
     - fastqc

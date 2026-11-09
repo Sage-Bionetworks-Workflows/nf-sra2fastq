@@ -1,72 +1,54 @@
-# Sage-Bionetworks-Workflows/sra2fastq
+# Sage-Bionetworks-Workflows/nf-sra2fastq
 
 ## Introduction
 
-**Sage-Bionetworks-Workflows/sra2fastq** is a bioinformatics pipeline that ...
+**Sage-Bionetworks-Workflows/nf-sra2fastq** converts SRA `.sra` files to paired, gzipped FASTQs and checks every run before publishing it. It takes `.sra` files you already have, such as SRA's normalized copies staged from Synapse with [nf-synapse](https://github.com/Sage-Bionetworks-Workflows/nf-synapse)'s SYNSTAGE, and never downloads a run from NCBI itself.
 
-<!-- TODO nf-core:
-   Complete this sentence with a 2-3 sentence summary of what types of data the pipeline ingests, a brief overview of the
-   major pipeline sections and the types of output it produces. You're giving an overview to someone new
-   to nf-core here, in 15-20 seconds. For an example, see https://github.com/nf-core/rnaseq/blob/master/README.md#introduction
--->
+For each run, the pipeline:
 
-<!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
-     workflows use the "tube map" design for that. See https://nf-co.re/docs/community/brand/workflow-schematics#examples for examples.   -->
-<!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->
+1. Checks the `.sra` with `vdb-validate`.
+2. Reads the run's spot and base counts from the `.sra` with `sra-stat`.
+3. Converts it with nf-core's [`sratools/fasterqdump`](https://nf-co.re/modules/sratools_fasterqdump) module: `fasterq-dump --split-files --include-technical`, then `pigz`. Technical reads, such as single-cell barcode reads, are kept.
+4. Checks that each FASTQ holds the run's spots as reads and that the two together hold its bases. A run that fails stops the pipeline, and none of its files are published.
+5. Publishes `fastq/<sample>_1.fastq.gz` and `fastq/<sample>_2.fastq.gz`, and lists each file's MD5 and size in `manifest/fastq.csv`.
 
 ## Usage
 
 > [!NOTE]
 > If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
 
-<!-- TODO nf-core: Describe the minimum required steps to execute the pipeline, e.g. how to prepare samplesheets.
-     Explain what rows and columns represent. For instance (please edit as appropriate):
+Prepare a samplesheet with one row per run:
 
-First, prepare a samplesheet with your input data that looks as follows:
-
-`samplesheet.csv`:
-
-```csv
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
+```csv title="samplesheet.csv"
+sample,sra
+SRR24445617,s3://my-bucket/synstage/syn78553410/SRR24445617.sra
 ```
 
-Each row represents a fastq file (single-end) or a pair of fastq files (paired end).
+`sample` is the run accession, which names the outputs. `sra` is the path or URL of the run's `.sra` file.
 
--->
-
-Now, you can run the pipeline using:
-
-<!-- TODO nf-core: update the following command to include all required parameters for a minimal example -->
+Then run:
 
 ```bash
-nextflow run Sage-Bionetworks-Workflows/sra2fastq \
+nextflow run Sage-Bionetworks-Workflows/nf-sra2fastq \
    -profile <docker/singularity/.../institute> \
    --input samplesheet.csv \
    --outdir <OUTDIR>
 ```
+
+On Sage's Seqera Platform, use `-profile sage`. [docs/usage.md](docs/usage.md) describes the full Synapse round trip: SYNSTAGE, this pipeline, then SYNINDEX.
 
 > [!WARNING]
 > Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
 
 ## Credits
 
-Sage-Bionetworks-Workflows/sra2fastq was originally written by Richard Abdill.
-
-We thank the following people for their extensive assistance in the development of this pipeline:
-
-<!-- TODO nf-core: If applicable, make list of people who have also contributed -->
+Sage-Bionetworks-Workflows/nf-sra2fastq was originally written by Richard Abdill.
 
 ## Contributions and Support
 
 If you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md).
 
 ## Citations
-
-<!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->
-<!-- If you use Sage-Bionetworks-Workflows/sra2fastq for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->
-
-<!-- TODO nf-core: Add bibliography of tools and data used in your pipeline -->
 
 An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
 

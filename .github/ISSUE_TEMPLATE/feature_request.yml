@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an idea for the Sage-Bionetworks-Workflows/sra2fastq pipeline
+description: Suggest an idea for the Sage-Bionetworks-Workflows/nf-sra2fastq pipeline
 labels: enhancement
 body:
   - type: textarea

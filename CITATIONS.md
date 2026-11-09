@@ -1,4 +1,4 @@
-# Sage-Bionetworks-Workflows/sra2fastq: Citations
+# Sage-Bionetworks-Workflows/nf-sra2fastq: Citations
 
 ## [nf-core](https://pubmed.ncbi.nlm.nih.gov/32055031/)
 
@@ -10,9 +10,13 @@
 
 ## Pipeline tools
 
+- [SRA Toolkit](https://github.com/ncbi/sra-tools)
 
+  > NCBI SRA Toolkit: `vdb-validate`, `sra-stat` and `fasterq-dump`.
 
+- [pigz](https://zlib.net/pigz/)
 
+  > Adler M. pigz: A parallel implementation of gzip for modern multi-processor, multi-core machines.
 
 ## Software packaging/containerisation tools
 
