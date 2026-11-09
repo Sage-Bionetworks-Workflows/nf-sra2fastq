@@ -1,0 +1,52 @@
+repository_type: pipeline
+
+nf_core_version: 4.2.1
+
+lint:
+  files_unchanged:
+    - CODE_OF_CONDUCT.md
+    - assets/nf-core-sra2fastq_logo_light.png
+    - docs/images/nf-core-sra2fastq_logo_light.png
+    - docs/images/nf-core-sra2fastq_logo_dark.png
+    - .github/ISSUE_TEMPLATE/bug_report.yml
+    - .github/PULL_REQUEST_TEMPLATE.md
+    - assets/email_template.txt
+    - docs/README.md
+    - assets/sendmail_template.txt
+    - docs/CONTRIBUTING.md
+  nextflow_config:
+    - manifest.name
+    - manifest.homePage
+  multiqc_config: false
+  files_exist:
+    - CODE_OF_CONDUCT.md
+    - assets/nf-core-sra2fastq_logo_light.png
+    - docs/images/nf-core-sra2fastq_logo_light.png
+    - docs/images/nf-core-sra2fastq_logo_dark.png
+    - .github/ISSUE_TEMPLATE/config.yml
+    - .github/workflows/awstest.yml
+    - .github/workflows/awsfulltest.yml
+    - assets/multiqc_config.yml
+    - conf/igenomes.config
+    - conf/igenomes_ignored.config
+  readme:
+    - nextflow_badge
+    - nfcore_template_badge
+
+template:
+  org: Sage-Bionetworks-Workflows
+  name: sra2fastq
+  description: Convert SRA .sra files to paired FASTQs, checked against the .sra's
+    own read and base counts
+  author: Richard Abdill
+  version: 1.0.0dev
+  force: true
+  outdir: /private/tmp/claude-503/-Users-rabdill-code-synapse-seek/630490ff-7a77-4502-a652-d1a81ee26ca6/scratchpad/nfcore/nf-sra2fastq
+  skip_features:
+    - igenomes
+    - fastqc
+    - multiqc
+    - gpu
+    - codespaces
+    - github_badges
+  is_nfcore: false
