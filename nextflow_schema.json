@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://raw.githubusercontent.com/Sage-Bionetworks-Workflows/nf-sra2fastq/master/nextflow_schema.json",
     "title": "Sage-Bionetworks-Workflows/nf-sra2fastq pipeline parameters",
-    "description": "Convert SRA .sra files to paired FASTQs, checked against the .sra's own read and base counts",
+    "description": "Convert SRA .sra files to FASTQs, one per read in the spot, checked against the .sra's own read and base counts",
     "type": "object",
     "$defs": {
         "input_output_options": {

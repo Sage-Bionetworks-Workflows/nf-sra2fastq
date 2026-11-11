@@ -4,7 +4,7 @@
 
 ## Introduction
 
-nf-sra2fastq converts `.sra` files you already have into checked, paired FASTQs. It does not download runs from NCBI; use [nf-core/fetchngs](https://nf-co.re/fetchngs) for that.
+nf-sra2fastq converts `.sra` files you already have into checked FASTQs, one per read in the spot. It does not download runs from NCBI; use [nf-core/fetchngs](https://nf-co.re/fetchngs) for that.
 
 ## Samplesheet input
 
@@ -22,10 +22,12 @@ SRR22257131,s3://my-bucket/synstage/syn78525601/SRR22257131.sra
 
 | Column   | Description                                                                                                  |
 | -------- | ------------------------------------------------------------------------------------------------------------ |
-| `sample` | The run accession. It names the outputs (`<sample>_1.fastq.gz`, `<sample>_2.fastq.gz`) and must be unique.   |
+| `sample` | The run accession. It names the outputs (`<sample>_1.fastq.gz`, `<sample>_2.fastq.gz`, ...) and must be unique. |
 | `sra`    | Path or URL of the run's `.sra` file: SRA's normalized run file, as served at `https://sra-pub-run-odp.s3.amazonaws.com/sra/<run>/<run>`. |
 
-Every run is treated as paired: `fasterq-dump --split-files --include-technical` writes one FASTQ per read.
+`fasterq-dump --split-files --include-technical` writes one FASTQ per read in the spot, technical reads included, so a 10x run stored with its index read gives `_1` (I1), `_2` (R1, barcode and UMI) and `_3` (R2, cDNA). The files follow the order of the reads in the `.sra`, which is the order the submitter used, so `_1` is not always R1; the `ReadLength` column of `manifest/fastq.csv` tells them apart.
+
+Runs need at least two reads per spot. A run with one read fails at `SRATOOLS_FASTERQDUMP`, because `fasterq-dump` writes its single read to `<sample>.fastq`, which the module sets aside as an unpaired-read file.
 
 ## Converting `.sra` files registered in Synapse
 

@@ -2,15 +2,15 @@
 
 ## Introduction
 
-**Sage-Bionetworks-Workflows/nf-sra2fastq** converts SRA `.sra` files to paired, gzipped FASTQs and checks every run before publishing it. It takes `.sra` files you already have, such as SRA's normalized copies staged from Synapse with [nf-synapse](https://github.com/Sage-Bionetworks-Workflows/nf-synapse)'s SYNSTAGE, and never downloads a run from NCBI itself.
+**Sage-Bionetworks-Workflows/nf-sra2fastq** converts SRA `.sra` files to gzipped FASTQs, one per read in the spot, and checks every run before publishing it. It takes `.sra` files you already have, such as SRA's normalized copies staged from Synapse with [nf-synapse](https://github.com/Sage-Bionetworks-Workflows/nf-synapse)'s SYNSTAGE, and never downloads a run from NCBI itself.
 
 For each run, the pipeline:
 
 1. Checks the `.sra` with `vdb-validate`.
 2. Reads the run's spot and base counts from the `.sra` with `sra-stat`.
 3. Converts it with nf-core's [`sratools/fasterqdump`](https://nf-co.re/modules/sratools_fasterqdump) module: `fasterq-dump --split-files --include-technical`, then `pigz`. Technical reads, such as single-cell barcode reads, are kept.
-4. Checks that each FASTQ holds the run's spots as reads and that the two together hold its bases. A run that fails stops the pipeline, and none of its files are published.
-5. Publishes `fastq/<sample>_1.fastq.gz` and `fastq/<sample>_2.fastq.gz`, and lists each file's MD5 and size in `manifest/fastq.csv`.
+4. Checks that the FASTQs are numbered `_1` to `_N` without a gap, that each holds the run's spots as reads, and that together they hold its bases. A run that fails stops the pipeline, and none of its files are published.
+5. Publishes `fastq/<sample>_<n>.fastq.gz` for each read `n`, such as `_1` and `_2` for paired-end runs or `_1` to `_3` for a 10x run with its index read, and lists each file's mean read length, MD5 and size in `manifest/fastq.csv`.
 
 ## Usage
 
@@ -40,17 +40,11 @@ On Sage's Seqera Platform, use `-profile sage`. [docs/usage.md](docs/usage.md) d
 > [!WARNING]
 > Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
 
-## Credits
-
-Sage-Bionetworks-Workflows/nf-sra2fastq was originally written by Richard Abdill.
-
 ## Contributions and Support
 
-If you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md).
+If you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md). For questions, please contact Richard Abdill or the Advanced Data Analytics team.
 
-## Citations
-
-An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
+### Citations
 
 This pipeline uses code and infrastructure developed and maintained by the [nf-core](https://nf-co.re) community, reused here under the [MIT license](https://github.com/nf-core/tools/blob/main/LICENSE).
 
