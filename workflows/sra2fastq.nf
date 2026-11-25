@@ -35,7 +35,9 @@ workflow SRA2FASTQ {
     VDB_VALIDATE ( ch_samplesheet, ncbi_settings )
     SRA_STAT ( VDB_VALIDATE.out.sra, ncbi_settings )
     def ch_counted = SRA_STAT.out.counts
-        .map { meta, sra, spots, bases -> [ meta + [ spots: spots, bases: bases ], sra ] }
+        .map { meta, sra, spots, bases, nreads ->
+            [ meta + [ spots: spots, bases: bases, nreads: nreads, single_end: nreads.toInteger() == 1 ], sra ]
+        }
     SRATOOLS_FASTERQDUMP ( ch_counted, ncbi_settings, [] )
     FASTQ_CHECK ( SRATOOLS_FASTERQDUMP.out.reads )
     FASTQ_CHECK.out.manifest

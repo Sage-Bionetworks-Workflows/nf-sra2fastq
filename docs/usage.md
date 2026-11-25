@@ -27,7 +27,7 @@ SRR22257131,s3://my-bucket/synstage/syn78525601/SRR22257131.sra
 
 `fasterq-dump --split-files --include-technical` writes one FASTQ per read in the spot, technical reads included, so a 10x run stored with its index read gives `_1` (I1), `_2` (R1, barcode and UMI) and `_3` (R2, cDNA). The files follow the order of the reads in the `.sra`, which is the order the submitter used, so `_1` is not always R1; the `ReadLength` column of `manifest/fastq.csv` tells them apart.
 
-Runs need at least two reads per spot. A run with one read fails at `SRATOOLS_FASTERQDUMP`, because `fasterq-dump` writes its single read to `<sample>.fastq`, which the module sets aside as an unpaired-read file.
+A run whose spots hold a single read gives one unnumbered `<sample>.fastq.gz`, the name `fasterq-dump` writes for it. `SRA_STAT` reads the number of reads in the spot from the `.sra`, so the pipeline knows which of the two shapes to expect before it converts the run.
 
 ## Converting `.sra` files registered in Synapse
 

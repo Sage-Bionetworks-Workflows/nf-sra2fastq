@@ -21,10 +21,11 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 
 - `fastq/`
   - `<sample>_<n>.fastq.gz`: read `n` of each spot, for `n` from 1 to the number of reads in the run's spots, from `fasterq-dump --split-files --include-technical`, compressed with `pigz --no-name`.
+  - `<sample>.fastq.gz`: the single read of each spot, for a run whose spots hold one read. `fasterq-dump` leaves such a file unnumbered.
 
 </details>
 
-The FASTQs are numbered `_1` to `_N` without a gap. Each holds as many reads as the `.sra` has spots, and together they hold its bases, both as `sra-stat` reports them.
+A run converts to exactly one FASTQ per read in its spots, numbered `_1` to `_N` when there is more than one. Each is a complete gzip stream holding as many reads as the `.sra` has spots, and together they hold its bases, both as `sra-stat` reports them.
 
 ### Manifest
 
