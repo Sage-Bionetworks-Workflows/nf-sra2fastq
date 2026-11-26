@@ -18,8 +18,30 @@
                 "format": "file-path",
                 "exists": true,
                 "errorMessage": "The run's .sra file must be provided"
+            },
+            "library": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "The 10x library name cannot contain spaces",
+                "meta": ["library"]
+            },
+            "lane": {
+                "type": "integer",
+                "minimum": 1,
+                "errorMessage": "The lane must be a positive whole number",
+                "meta": ["lane"]
+            },
+            "reads": {
+                "type": "string",
+                "pattern": "^(R1|R2|R3|I1)(,(R1|R2|R3|I1))*$",
+                "errorMessage": "reads must be a comma-separated list of R1, R2, R3 and I1, in the order the .sra stores them",
+                "meta": ["reads"]
             }
         },
-        "required": ["sample", "sra"]
+        "required": ["sample", "sra"],
+        "dependentRequired": {
+            "library": ["lane"],
+            "reads": ["library"]
+        }
     }
 }

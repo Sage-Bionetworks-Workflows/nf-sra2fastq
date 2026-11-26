@@ -20,14 +20,45 @@ SRR24445617,s3://my-bucket/synstage/syn78553410/SRR24445617.sra
 SRR22257131,s3://my-bucket/synstage/syn78525601/SRR22257131.sra
 ```
 
-| Column   | Description                                                                                                  |
-| -------- | ------------------------------------------------------------------------------------------------------------ |
-| `sample` | The run accession. It names the outputs (`<sample>_1.fastq.gz`, `<sample>_2.fastq.gz`, ...) and must be unique. |
-| `sra`    | Path or URL of the run's `.sra` file: SRA's normalized run file, as served at `https://sra-pub-run-odp.s3.amazonaws.com/sra/<run>/<run>`. |
+| Column    | Description                                                                                                                               |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `sample`  | The run accession. It names the outputs (`<sample>_1.fastq.gz`, `<sample>_2.fastq.gz`, ...) and must be unique.                           |
+| `sra`     | Path or URL of the run's `.sra` file: SRA's normalized run file, as served at `https://sra-pub-run-odp.s3.amazonaws.com/sra/<run>/<run>`. |
+| `library` | Optional. The 10x library the run belongs to, which publishes it under 10x's filenames. Runs of one library share the name.               |
+| `lane`    | Required with `library`. The run's lane number, which separates the runs of a library.                                                    |
+| `reads`   | Optional. The identity of each read, in the order the `.sra` stores them, such as `I1,R1,R2`. Only for rows with a `library`.             |
 
 `fasterq-dump --split-files --include-technical` writes one FASTQ per read in the spot, technical reads included, so a 10x run stored with its index read gives `_1` (I1), `_2` (R1, barcode and UMI) and `_3` (R2, cDNA). The files follow the order of the reads in the `.sra`, which is the order the submitter used, so `_1` is not always R1; the `ReadLength` column of `manifest/fastq.csv` tells them apart.
 
 A run whose spots hold a single read gives one unnumbered `<sample>.fastq.gz`, the name `fasterq-dump` writes for it. `SRA_STAT` reads the number of reads in the spot from the `.sra`, so the pipeline knows which of the two shapes to expect before it converts the run.
+
+## 10x libraries
+
+Cell Ranger and Cell Ranger ARC read the library name and the read's identity out of the FASTQ's name, so they cannot take `<sample>_1.fastq.gz`. Give a run a `library` and a `lane` and it is published as `<library>_S1_L00<lane>_<read>_001.fastq.gz` instead, where `<read>` is `R1`, `R2`, `R3` or `I1`:
+
+```csv title="samplesheet.csv"
+sample,sra,library,lane
+SRR28237197,s3://my-bucket/synstage/syn1/SRR28237197.sra,E59_GEX,1
+SRR28237198,s3://my-bucket/synstage/syn2/SRR28237198.sra,E59_GEX,2
+```
+
+One library is often several runs, one per lane, so rows share a `library` and differ in `lane`. Rows without a `library` keep the read numbers, so a samplesheet can hold both kinds.
+
+Which read is which follows from the run's read layout, which `SRA_STAT` reads from the `.sra`: the biological reads carry the sequence, and among the technical reads a barcode read is 16 to 32 bp and an index read 6 to 12 bp. Two shapes resolve:
+
+| Library       | Reads in the spot                                               | Published as                         |
+| ------------- | --------------------------------------------------------------- | ------------------------------------ |
+| 3' GEX        | an index read, a barcode and UMI read, and the cDNA read        | `I1`, `R1`, `R2`                     |
+| Multiome ATAC | two genomic reads around a 24 bp barcode read and an index read | `R1`, `R2` (the barcode), `I1`, `R3` |
+
+A layout that does not resolve stops the pipeline rather than guessing, because Cell Ranger accepts a mislabelled barcode read and quietly produces a wrong result. A run stored unusually, such as a GEX run whose first two reads are both 150 bp, needs its reads named in the samplesheet:
+
+```csv title="samplesheet.csv"
+sample,sra,library,lane,reads
+SRR28982144,s3://my-bucket/synstage/syn3/SRR28982144.sra,E59_GEX,1,"I1,R1,R2"
+```
+
+`reads` lists the reads in the order the `.sra` stores them, which is the order `fasterq-dump` numbers them.
 
 ## Converting `.sra` files registered in Synapse
 

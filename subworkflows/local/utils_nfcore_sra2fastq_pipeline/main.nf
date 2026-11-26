@@ -152,6 +152,63 @@ workflow PIPELINE_COMPLETION {
 //
 // Validate channels from input samplesheet
 //
+//
+// The read labels 10x's tools expect, worked out from the length and type of each read in
+// the spot. Returns null when the run's layout is not one of the shapes below, so that a
+// caller can stop rather than publish a mislabelled barcode read.
+//
+// 10x stores a 3' GEX run as an index read, a barcode-and-UMI read and the cDNA read, and a
+// Multiome ATAC run as two genomic reads around the barcode and index reads. The biological
+// reads carry the sequence, so READ_TYPE separates them from the barcode and index reads,
+// and among the technical reads length tells a barcode (16-32 bp) from an index (6-12 bp).
+//
+def tenxReadLabels(lens, types) {
+    def bio = (0..<types.size()).findAll { i -> types[i] == 'B' }
+    def tech = (0..<types.size()).findAll { i -> types[i] == 'T' }
+    // Among the technical reads, length tells a barcode read from an index read
+    def barcodes = tech.findAll { i -> lens[i] >= 16 && lens[i] <= 32 }
+    def indexes = tech.findAll { i -> lens[i] >= 6 && lens[i] <= 12 }
+    def resolved = barcodes.size() == 1 && indexes.size() == 1 && barcodes[0] != indexes[0]
+    def labels = types.collect { null }
+
+    if (bio.size() == 1 && tech.size() == 2) {
+        // 3' GEX: the cDNA read, plus a barcode-and-UMI read and an index read
+        if (!resolved) {
+            return null
+        }
+        labels[bio[0]] = 'R2'
+        labels[barcodes[0]] = 'R1'
+        labels[indexes[0]] = 'I1'
+    }
+    else if (bio.size() == 2 && tech.size() == 2) {
+        // Multiome ATAC: two genomic reads, a barcode read and an index read
+        if (!resolved) {
+            return null
+        }
+        labels[bio[0]] = 'R1'
+        labels[bio[1]] = 'R3'
+        labels[barcodes[0]] = 'R2'
+        labels[indexes[0]] = 'I1'
+    }
+    else if (bio.size() == 2 && tech.size() == 0) {
+        labels[bio[0]] = 'R1'
+        labels[bio[1]] = 'R2'
+    }
+    else {
+        return null
+    }
+    return labels
+}
+
+//
+// The 10x filename for read `label` of a library, as Cell Ranger and Cell Ranger ARC parse
+// it: the library name, the sample number, the lane and the read.
+//
+def tenxFilename(library, lane, label) {
+    def lane_number = (lane as int).toString().padLeft(3, '0')
+    return "${library}_S1_L${lane_number}_${label}_001.fastq.gz"
+}
+
 def validateInputSamplesheet(input) {
     def (metas, sras) = input[1..2]
 

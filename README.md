@@ -10,7 +10,7 @@ For each run, the pipeline:
 2. Reads the run's spot and base counts from the `.sra` with `sra-stat`, and the number of reads in its spots with `vdb-dump`.
 3. Converts it with nf-core's [`sratools/fasterqdump`](https://nf-co.re/modules/sratools_fasterqdump) module: `fasterq-dump --split-files --include-technical`, then `pigz`. Technical reads, such as single-cell barcode reads, are kept.
 4. Checks that the run converted to one FASTQ per read in its spots, that each is a complete gzip stream holding the run's spots as reads, and that together they hold its bases. A run that fails stops the pipeline, and none of its files are published.
-5. Publishes `fastq/<sample>_<n>.fastq.gz` for each read `n`, such as `_1` and `_2` for paired-end runs or `_1` to `_3` for a 10x run with its index read, and `fastq/<sample>.fastq.gz` for a run whose spots hold a single read. Each file's mean read length, MD5 and size go in `manifest/fastq.csv`.
+5. Publishes `fastq/<sample>_<n>.fastq.gz` for each read `n`, such as `_1` and `_2` for paired-end runs or `_1` to `_3` for a 10x run with its index read, and `fastq/<sample>.fastq.gz` for a run whose spots hold a single read. A run given a 10x library name is published as `fastq/<library>_S1_L00<lane>_<read>_001.fastq.gz` for Cell Ranger instead. Each file's mean read length, MD5 and size go in `manifest/fastq.csv`.
 
 ## Usage
 

@@ -22,6 +22,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - `fastq/`
   - `<sample>_<n>.fastq.gz`: read `n` of each spot, for `n` from 1 to the number of reads in the run's spots, from `fasterq-dump --split-files --include-technical`, compressed with `pigz --no-name`.
   - `<sample>.fastq.gz`: the single read of each spot, for a run whose spots hold one read. `fasterq-dump` leaves such a file unnumbered.
+  - `<library>_S1_L00<lane>_<read>_001.fastq.gz`: a run given a 10x library name, under the filename Cell Ranger and Cell Ranger ARC parse. `<read>` is `R1`, `R2`, `R3` or `I1`.
 
 </details>
 
@@ -32,7 +33,7 @@ A run converts to exactly one FASTQ per read in its spots, numbered `_1` to `_N`
 <details markdown="1">
 <summary>Output files</summary>
 
-- `manifest/fastq.csv`: one row per FASTQ, with `Run`, `Read` (`1` to `N`), `Filename`, `ReadLength` (mean bases per read, to one decimal place), `Checksum` (MD5) and `Size` (bytes).
+- `manifest/fastq.csv`: one row per FASTQ, with `Run`, `Read` (`1` to `N`, the read's place in the spot), `Filename` (the published name), `ReadLength` (mean bases per read, to one decimal place), `Checksum` (MD5) and `Size` (bytes).
 
 </details>
 
