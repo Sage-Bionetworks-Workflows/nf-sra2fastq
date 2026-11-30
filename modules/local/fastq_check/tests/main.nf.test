@@ -1,0 +1,187 @@
+// The fixtures are nine 73-byte FASTQs, each holding 10 reads of 20 bp, so a run of N of
+// them has 10 spots and N * 200 bases. Every case runs offline in a second: the shapes a
+// conversion can take, and the ways one can go wrong.
+nextflow_process {
+
+    name "Test process FASTQ_CHECK"
+    script "../main.nf"
+    process "FASTQ_CHECK"
+
+    tag "modules"
+    tag "modules_local"
+    tag "fastq_check"
+
+    test("one read per spot") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'SINGLE', spots: 10, bases: 200, nreads: 1 ],
+                    [ file("\${projectDir}/modules/local/fastq_check/tests/fixtures/SINGLE.fastq.gz", checkIfExists: true) ]
+                ]
+                """
+            }
+        }
+        then {
+            def manifest = path(process.out.manifest[0]).readLines()
+            assertAll(
+                { assert process.success },
+                { assert manifest[0] == 'Run,Read,Filename,ReadLength,Checksum,Size' },
+                { assert manifest.size() == 2 },
+                { assert manifest[1].startsWith('SINGLE,1,SINGLE.fastq.gz,20,') },
+            )
+        }
+    }
+
+    test("two reads per spot") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'PAIRED', spots: 10, bases: 400, nreads: 2 ],
+                    [ file("\${projectDir}/modules/local/fastq_check/tests/fixtures/PAIRED_1.fastq.gz", checkIfExists: true),
+                      file("\${projectDir}/modules/local/fastq_check/tests/fixtures/PAIRED_2.fastq.gz", checkIfExists: true) ]
+                ]
+                """
+            }
+        }
+        then {
+            def manifest = path(process.out.manifest[0]).readLines()
+            assertAll(
+                { assert process.success },
+                { assert manifest.size() == 3 },
+                { assert manifest[1].startsWith('PAIRED,1,PAIRED_1.fastq.gz,20,') },
+                { assert manifest[2].startsWith('PAIRED,2,PAIRED_2.fastq.gz,20,') },
+            )
+        }
+    }
+
+    test("four reads per spot, as a Multiome ATAC run stores them") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'QUAD', spots: 10, bases: 800, nreads: 4 ],
+                    [ file("\${projectDir}/modules/local/fastq_check/tests/fixtures/QUAD_1.fastq.gz", checkIfExists: true),
+                      file("\${projectDir}/modules/local/fastq_check/tests/fixtures/QUAD_2.fastq.gz", checkIfExists: true),
+                      file("\${projectDir}/modules/local/fastq_check/tests/fixtures/QUAD_3.fastq.gz", checkIfExists: true),
+                      file("\${projectDir}/modules/local/fastq_check/tests/fixtures/QUAD_4.fastq.gz", checkIfExists: true) ]
+                ]
+                """
+            }
+        }
+        then {
+            def manifest = path(process.out.manifest[0]).readLines()
+            assertAll(
+                { assert process.success },
+                { assert manifest.size() == 5 },
+                { assert manifest[4].startsWith('QUAD,4,QUAD_4.fastq.gz,20,') },
+            )
+        }
+    }
+
+    test("a 10x library is renamed and recorded under its published names") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'PAIRED', spots: 10, bases: 400, nreads: 2,
+                      published: [ 'E59_GEX_S1_L001_R1_001.fastq.gz', 'E59_GEX_S1_L001_R2_001.fastq.gz' ] ],
+                    [ file("\${projectDir}/modules/local/fastq_check/tests/fixtures/PAIRED_1.fastq.gz", checkIfExists: true),
+                      file("\${projectDir}/modules/local/fastq_check/tests/fixtures/PAIRED_2.fastq.gz", checkIfExists: true) ]
+                ]
+                """
+            }
+        }
+        then {
+            def manifest = path(process.out.manifest[0]).readLines()
+            def published = process.out.reads[0][1].collect { read -> file(read).name }.sort()
+            assertAll(
+                { assert process.success },
+                { assert published == [ 'E59_GEX_S1_L001_R1_001.fastq.gz', 'E59_GEX_S1_L001_R2_001.fastq.gz' ] },
+                { assert manifest[1].startsWith('PAIRED,1,E59_GEX_S1_L001_R1_001.fastq.gz,20,') },
+                { assert manifest[2].startsWith('PAIRED,2,E59_GEX_S1_L001_R2_001.fastq.gz,20,') },
+            )
+        }
+    }
+
+    test("fails when the run converted to fewer FASTQs than it has reads") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'PAIRED', spots: 10, bases: 600, nreads: 3 ],
+                    [ file("\${projectDir}/modules/local/fastq_check/tests/fixtures/PAIRED_1.fastq.gz", checkIfExists: true),
+                      file("\${projectDir}/modules/local/fastq_check/tests/fixtures/PAIRED_2.fastq.gz", checkIfExists: true) ]
+                ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('converted to 2 FASTQs') },
+            )
+        }
+    }
+
+    test("fails when a FASTQ holds fewer reads than the .sra has spots") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'PAIRED', spots: 11, bases: 400, nreads: 2 ],
+                    [ file("\${projectDir}/modules/local/fastq_check/tests/fixtures/PAIRED_1.fastq.gz", checkIfExists: true),
+                      file("\${projectDir}/modules/local/fastq_check/tests/fixtures/PAIRED_2.fastq.gz", checkIfExists: true) ]
+                ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('has 10 reads; the .sra has 11 spots') },
+            )
+        }
+    }
+
+    test("fails when the FASTQs hold fewer bases than the .sra") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'PAIRED', spots: 10, bases: 401, nreads: 2 ],
+                    [ file("\${projectDir}/modules/local/fastq_check/tests/fixtures/PAIRED_1.fastq.gz", checkIfExists: true),
+                      file("\${projectDir}/modules/local/fastq_check/tests/fixtures/PAIRED_2.fastq.gz", checkIfExists: true) ]
+                ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('hold 400 bases; the .sra has 401') },
+            )
+        }
+    }
+
+    test("fails on a FASTQ whose gzip stream is cut short, though its reads all decompress") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'TRUNC', spots: 10, bases: 400, nreads: 2 ],
+                    [ file("\${projectDir}/modules/local/fastq_check/tests/fixtures/TRUNC_1.fastq.gz", checkIfExists: true),
+                      file("\${projectDir}/modules/local/fastq_check/tests/fixtures/TRUNC_2.fastq.gz", checkIfExists: true) ]
+                ]
+                """
+            }
+        }
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('TRUNC_2.fastq.gz is not a complete gzip stream') },
+            )
+        }
+    }
+}
