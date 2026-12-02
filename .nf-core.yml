@@ -2,49 +2,13 @@ repository_type: pipeline
 
 nf_core_version: 4.2.1
 
-lint:
-  files_unchanged:
-    - CODE_OF_CONDUCT.md
-    - assets/nf-core-sra2fastq_logo_light.png
-    - docs/images/nf-core-sra2fastq_logo_light.png
-    - docs/images/nf-core-sra2fastq_logo_dark.png
-    - .github/ISSUE_TEMPLATE/bug_report.yml
-    - .github/PULL_REQUEST_TEMPLATE.md
-    - assets/email_template.txt
-    - docs/README.md
-    - assets/sendmail_template.txt
-    - docs/CONTRIBUTING.md
-    - .github/ISSUE_TEMPLATE/config.yml
-    - LICENSE
-  nextflow_config:
-    - manifest.name
-    - manifest.homePage
-  multiqc_config: false
-  files_exist:
-    - CODE_OF_CONDUCT.md
-    - assets/nf-core-sra2fastq_logo_light.png
-    - docs/images/nf-core-sra2fastq_logo_light.png
-    - docs/images/nf-core-sra2fastq_logo_dark.png
-    - assets/nf-core-nf-sra2fastq_logo_light.png
-    - docs/images/nf-core-nf-sra2fastq_logo_light.png
-    - docs/images/nf-core-nf-sra2fastq_logo_dark.png
-    - .github/ISSUE_TEMPLATE/config.yml
-    - .github/workflows/awstest.yml
-    - .github/workflows/awsfulltest.yml
-    - assets/multiqc_config.yml
-    - conf/igenomes.config
-    - conf/igenomes_ignored.config
-  readme:
-    - nextflow_badge
-    - nfcore_template_badge
-
 template:
   org: Sage-Bionetworks-Workflows
   name: sra2fastq
-  description: Convert SRA .sra files to paired FASTQs, checked against the .sra's
-    own read and base counts
+  description: Convert SRA .sra files to FASTQs, one per read in the spot, checked
+    against the .sra's own read and base counts
   author: Richard Abdill
-  version: 1.0.0dev
+  version: 0.1.0
   force: true
   outdir: .
   skip_features:
