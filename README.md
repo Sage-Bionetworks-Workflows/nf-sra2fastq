@@ -2,7 +2,11 @@
 
 ## Introduction
 
-**Sage-Bionetworks-Workflows/nf-sra2fastq** converts SRA `.sra` files to gzipped FASTQs, one per read in the spot, and checks every run before publishing it. It takes `.sra` files you already have, such as SRA's normalized copies staged from Synapse with [nf-synapse](https://github.com/Sage-Bionetworks-Workflows/nf-synapse)'s SYNSTAGE, and never downloads a run from NCBI itself.
+**Sage-Bionetworks-Workflows/nf-sra2fastq** converts SRA `.sra` files to gzipped FASTQs, one per read in the spot, and checks every run before publishing it.
+
+It reads each `.sra` wherever you point it: NCBI's `sra-pub-run-odp` Open Data bucket, a copy on your own bucket, or one staged out of Synapse with [nf-synapse](https://github.com/Sage-Bionetworks-Workflows/nf-synapse)'s SYNSTAGE. It never shells out to `prefetch`, so there is no SRA toolkit cache to configure and nothing is fetched outside the paths you give it.
+
+The reason to convert rather than take ENA's prebuilt FASTQs is technical reads. ENA drops them; SRA's normalized runs keep them, and a 10x Multiome ATAC library is unusable without its 24 bp barcode read.
 
 For each run, the pipeline:
 
@@ -21,10 +25,20 @@ Prepare a samplesheet with one row per run:
 
 ```csv title="samplesheet.csv"
 sample,sra
-SRR24445617,s3://my-bucket/synstage/syn78553410/SRR24445617.sra
+SRR24445617,s3://sra-pub-run-odp/sra/SRR24445617/SRR24445617
 ```
 
 `sample` is the run accession, which names the outputs. `sra` is the path or URL of the run's `.sra` file.
+
+Three optional columns handle 10x libraries, where Cell Ranger reads the library name and each file's read identity from the file name rather than from a samplesheet:
+
+| Column | |
+|---|---|
+| `library` | The 10x library this run belongs to. Requires `lane`. |
+| `lane` | The lane number, from 1. |
+| `reads` | Which read each FASTQ holds, in order, such as `I1,R1,R2`. Requires `library`. Left unset, the pipeline infers them from read length and stops rather than guess when that is ambiguous. |
+
+[docs/usage.md](docs/usage.md) has worked examples of each.
 
 Then run:
 
