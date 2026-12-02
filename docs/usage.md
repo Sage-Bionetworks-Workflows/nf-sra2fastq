@@ -34,7 +34,7 @@ A run whose spots hold a single read gives one unnumbered `<sample>.fastq.gz`, t
 
 ## 10x libraries
 
-Cell Ranger and Cell Ranger ARC read the library name and the read's identity out of the FASTQ's name, so they cannot take `<sample>_1.fastq.gz`. Give a run a `library` and a `lane` and it is published as `<library>_S1_L00<lane>_<read>_001.fastq.gz` instead, where `<read>` is `R1`, `R2`, `R3` or `I1`:
+Cell Ranger and Cell Ranger ARC read the library name and the read's identity out of the FASTQ's name, so they cannot take `<sample>_1.fastq.gz`. Give a run a `library` and a `lane` and it is published as `<library>_S1_L00<lane>_<read>_001.fastq.gz` instead, where `<read>` is `R1`, `R2`, `R3`, `I1` or `I2`:
 
 ```csv title="samplesheet.csv"
 sample,sra,library,lane
@@ -44,12 +44,15 @@ SRR28237198,s3://my-bucket/synstage/syn2/SRR28237198.sra,E59_GEX,2
 
 One library is often several runs, one per lane, so rows share a `library` and differ in `lane`. Rows without a `library` keep the read numbers, so a samplesheet can hold both kinds.
 
-Which read is which follows from the run's read layout, which `SRA_STAT` reads from the `.sra`: the biological reads carry the sequence, and among the technical reads a barcode read is 16 to 32 bp and an index read 6 to 12 bp. Two shapes resolve:
+Which read is which follows from the run's read layout, which `SRA_STAT` reads from the `.sra`: the biological reads carry the sequence, and among the technical reads a barcode read is 16 to 32 bp and an index read 6 to 12 bp. Three shapes resolve:
 
-| Library       | Reads in the spot                                               | Published as                         |
-| ------------- | --------------------------------------------------------------- | ------------------------------------ |
-| 3' GEX        | an index read, a barcode and UMI read, and the cDNA read        | `I1`, `R1`, `R2`                     |
-| Multiome ATAC | two genomic reads around a 24 bp barcode read and an index read | `R1`, `R2` (the barcode), `I1`, `R3` |
+| Library            | Reads in the spot                                               | Published as                         |
+| ------------------ | --------------------------------------------------------------- | ------------------------------------ |
+| 3' GEX             | an index read, a barcode and UMI read, and the cDNA read        | `I1`, `R1`, `R2`                     |
+| 3' GEX, dual index | a barcode and UMI read, the cDNA read and two index reads       | `R1`, `R2`, `I1`, `I2`               |
+| Multiome ATAC      | two genomic reads around a 24 bp barcode read and an index read | `R1`, `R2` (the barcode), `I1`, `R3` |
+
+A dual-index run's index reads are published as `I1` and `I2` in the order the spot stores them.
 
 A layout that does not resolve stops the pipeline rather than guessing, because Cell Ranger accepts a mislabelled barcode read and quietly produces a wrong result. A run stored unusually, such as a GEX run whose first two reads are both 150 bp, needs its reads named in the samplesheet:
 

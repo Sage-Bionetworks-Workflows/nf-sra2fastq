@@ -3,6 +3,12 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v0.2.0 - 2026-12-02
+
+### `Added`
+
+- Infers read identities for dual-index 3' GEX runs, publishing the two index reads as `I1` and `I2` in the order the spot stores them. The samplesheet's `reads` column accepts `I2`.
+
 ## v0.1.0 - 2026-12-02
 
 First release. Converts SRA `.sra` runs to gzipped FASTQs and verifies every run before publishing it.

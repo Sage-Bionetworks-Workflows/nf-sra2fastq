@@ -157,10 +157,15 @@ workflow PIPELINE_COMPLETION {
 // the spot. Returns null when the run's layout is not one of the shapes below, so that a
 // caller can stop rather than publish a mislabelled barcode read.
 //
-// 10x stores a 3' GEX run as an index read, a barcode-and-UMI read and the cDNA read, and a
-// Multiome ATAC run as two genomic reads around the barcode and index reads. The biological
-// reads carry the sequence, so READ_TYPE separates them from the barcode and index reads,
-// and among the technical reads length tells a barcode (16-32 bp) from an index (6-12 bp).
+// 10x stores a 3' GEX run as the cDNA read, a barcode-and-UMI read and one or two index reads,
+// and a Multiome ATAC run as two genomic reads around the barcode and index reads. The
+// biological reads carry the sequence, so READ_TYPE separates them from the barcode and index
+// reads, and among the technical reads length tells a barcode (16-32 bp) from an index
+// (6-12 bp). The index reads are labelled I1 and I2 in the order the spot stores them.
+//
+// A run whose barcode read was sequenced to full length is typed biological, because it holds
+// sequence past the UMI. Its spot is two biological reads and an index, which length cannot
+// tell apart: such a run needs the samplesheet's `reads` column.
 //
 def tenxReadLabels(lens, types) {
     def bio = (0..<types.size()).findAll { i -> types[i] == 'B' }
@@ -172,13 +177,23 @@ def tenxReadLabels(lens, types) {
     def labels = types.collect { null }
 
     if (bio.size() == 1 && tech.size() == 2) {
-        // 3' GEX: the cDNA read, plus a barcode-and-UMI read and an index read
+        // 3' GEX, single index: the cDNA read, plus a barcode-and-UMI read and an index read
         if (!resolved) {
             return null
         }
         labels[bio[0]] = 'R2'
         labels[barcodes[0]] = 'R1'
         labels[indexes[0]] = 'I1'
+    }
+    else if (bio.size() == 1 && tech.size() == 3) {
+        // 3' GEX, dual index: the same, with a second index read
+        if (barcodes.size() != 1 || indexes.size() != 2 || indexes.contains(barcodes[0])) {
+            return null
+        }
+        labels[bio[0]] = 'R2'
+        labels[barcodes[0]] = 'R1'
+        labels[indexes[0]] = 'I1'
+        labels[indexes[1]] = 'I2'
     }
     else if (bio.size() == 2 && tech.size() == 2) {
         // Multiome ATAC: two genomic reads, a barcode read and an index read

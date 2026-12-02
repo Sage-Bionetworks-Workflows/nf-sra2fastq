@@ -14,9 +14,6 @@
                 },
                 "VDB_VALIDATE": {
                     "sratools": "3.2.1"
-                },
-                "Workflow": {
-                    "Sage-Bionetworks-Workflows/nf-sra2fastq": "v0.1.0"
                 }
             },
             [
