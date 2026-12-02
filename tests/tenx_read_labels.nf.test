@@ -1,0 +1,106 @@
+// The layouts here are the ones the SRA records for the 10x runs this pipeline converts, read
+// with `vdb-dump -R 1 -C READ_LEN,READ_TYPE`, which is what SRA_STAT runs. Labelling a barcode
+// read as cDNA produces a Cell Ranger input that is valid and wrong, so each shape is pinned.
+
+nextflow_function {
+
+    name "Test tenxReadLabels"
+    script "../subworkflows/local/utils_nfcore_sra2fastq_pipeline/main.nf"
+    function "tenxReadLabels"
+    tag "function"
+
+    test("a single-index 3' GEX spot is the cDNA read, the barcode read and one index") {
+        when {
+            function {
+                """
+                input[0] = [ 28, 90, 8 ]
+                input[1] = [ 'T', 'B', 'T' ]
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert function.result == [ 'R1', 'R2', 'I1' ]
+        }
+    }
+
+    // SRR28237197 and SRR28237198, the GSE260926 Multiome GEX libraries
+    test("a dual-index 3' GEX spot takes the index reads in the order the spot stores them") {
+        when {
+            function {
+                """
+                input[0] = [ 28, 90, 10, 10 ]
+                input[1] = [ 'T', 'B', 'T', 'T' ]
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert function.result == [ 'R1', 'R2', 'I1', 'I2' ]
+        }
+    }
+
+    // SRR28237199 and SRR28237200, the GSE260926 Multiome ATAC libraries
+    test("a Multiome ATAC spot puts the barcode and index between the two genomic reads") {
+        when {
+            function {
+                """
+                input[0] = [ 51, 24, 8, 51 ]
+                input[1] = [ 'B', 'T', 'T', 'B' ]
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert function.result == [ 'R1', 'R2', 'I1', 'R3' ]
+        }
+    }
+
+    // SRR28982099, GSE267139. The barcode read was sequenced to 150 bp, so it holds sequence
+    // past the UMI and the SRA types it biological. Nothing in the layout says which of the two
+    // 150 bp reads carries the barcode, and the samplesheet has to name them.
+    test("two biological reads and an index do not resolve") {
+        when {
+            function {
+                """
+                input[0] = [ 8, 150, 150 ]
+                input[1] = [ 'T', 'B', 'B' ]
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert function.result == null
+        }
+    }
+
+    test("a plain paired-end spot is R1 and R2") {
+        when {
+            function {
+                """
+                input[0] = [ 100, 100 ]
+                input[1] = [ 'B', 'B' ]
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert function.result == [ 'R1', 'R2' ]
+        }
+    }
+
+    test("a barcode read too short to tell from an index does not resolve") {
+        when {
+            function {
+                """
+                input[0] = [ 10, 90, 10 ]
+                input[1] = [ 'T', 'B', 'T' ]
+                """
+            }
+        }
+        then {
+            assert function.success
+            assert function.result == null
+        }
+    }
+}

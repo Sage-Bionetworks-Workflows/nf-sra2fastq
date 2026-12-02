@@ -93,7 +93,7 @@ def tenxNaming(meta, lens, types) {
     if (!meta.library) {
         return [:]
     }
-    def allowed = [ 'R1', 'R2', 'R3', 'I1' ]
+    def allowed = [ 'R1', 'R2', 'R3', 'I1', 'I2' ]
     def labels = meta.reads ? meta.reads.tokenize(',')*.trim() : tenxReadLabels(lens, types)
     if (!labels) {
         error("Sample ${meta.id} is a 10x library, but its reads cannot be told apart: the spot holds ${lens.size()} reads of ${lens.join(', ')} bp, typed ${types.join(', ')}. Name them in the samplesheet's reads column, in the order the .sra stores them.")

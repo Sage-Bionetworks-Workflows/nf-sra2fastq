@@ -20,8 +20,8 @@ nextflow_pipeline {
             assert workflow.success
             assertAll(
                 { assert snapshot(
-                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
-                    removeNextflowVersion("$outputDir/pipeline_info/sra2fastq_software_versions.yml"),
+                    // Tool versions only: the Workflow block holds the Nextflow and pipeline versions, which change with every release
+                    removeNextflowVersion("$outputDir/pipeline_info/sra2fastq_software_versions.yml").findAll { k, v -> k != 'Workflow' },
                     // All stable path name, with a relative path
                     stable_path,
                     // All files with stable contents
