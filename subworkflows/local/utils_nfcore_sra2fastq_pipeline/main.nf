@@ -47,7 +47,7 @@ workflow PIPELINE_INITIALISATION {
         version,
         true,
         outdir,
-        workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1
+        false                    // no conda or mamba profile: nothing to warn about
     )
 
     //
