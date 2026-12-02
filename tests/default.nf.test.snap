@@ -1,0 +1,51 @@
+{
+    "-profile test": {
+        "content": [
+            {
+                "FASTQ_CHECK": {
+                    "pigz": 2.8
+                },
+                "SRATOOLS_FASTERQDUMP": {
+                    "pigz": 2.8,
+                    "sratools": "3.2.1"
+                },
+                "SRA_STAT": {
+                    "sratools": "3.2.1"
+                },
+                "VDB_VALIDATE": {
+                    "sratools": "3.2.1"
+                },
+                "Workflow": {
+                    "Sage-Bionetworks-Workflows/nf-sra2fastq": "v1.0.0dev"
+                }
+            },
+            [
+                "fastq",
+                "fastq/SRR24445617_1.fastq.gz",
+                "fastq/SRR24445617_2.fastq.gz",
+                "fastq/SRR40750640_1.fastq.gz",
+                "fastq/SRR40750640_2.fastq.gz",
+                "fastq/SRR40750640_3.fastq.gz",
+                "fastq/SRR41963598.fastq.gz",
+                "manifest",
+                "manifest/fastq.csv",
+                "pipeline_info",
+                "pipeline_info/sra2fastq_software_versions.yml"
+            ],
+            [
+                "SRR24445617_1.fastq.gz:md5,aa8e7785e1857a9aaed7dc50c071006e",
+                "SRR24445617_2.fastq.gz:md5,0b2a79ef1f61147039cda8612bde7a11",
+                "SRR40750640_1.fastq.gz:md5,62faaf4649887e6dacbebcbbbd5a6d66",
+                "SRR40750640_2.fastq.gz:md5,91f822f99ab93de7e54b7e092c0367b1",
+                "SRR40750640_3.fastq.gz:md5,4d41520061cbed661291286d77cfcbc8",
+                "SRR41963598.fastq.gz:md5,4ffce35fe5770830d0172a322a411a62",
+                "fastq.csv:md5,294ab0943ea07e892436a0d21661d43d"
+            ]
+        ],
+        "timestamp": "2026-12-02T16:27:29.955068585",
+        "meta": {
+            "nf-test": "0.9.4",
+            "nextflow": "25.10.4"
+        }
+    }
+}

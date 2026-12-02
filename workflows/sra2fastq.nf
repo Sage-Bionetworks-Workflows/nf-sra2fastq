@@ -45,8 +45,10 @@ workflow SRA2FASTQ {
         }
     SRATOOLS_FASTERQDUMP ( ch_counted, ncbi_settings, [] )
     FASTQ_CHECK ( SRATOOLS_FASTERQDUMP.out.reads )
+    // Sorted by file name, which is the run accession: `sort: true` would order these by their
+    // work-directory paths, so the rows came out in a different order from run to run.
     FASTQ_CHECK.out.manifest
-        .collectFile(name: 'fastq.csv', keepHeader: true, skip: 1, sort: true, storeDir: "${outdir}/manifest")
+        .collectFile(name: 'fastq.csv', keepHeader: true, skip: 1, sort: { it.name }, storeDir: "${outdir}/manifest")
 
     //
     // Collate and save software versions

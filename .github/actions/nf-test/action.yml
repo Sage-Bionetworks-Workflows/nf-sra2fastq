@@ -46,16 +46,6 @@ runs:
         mkdir -p $NXF_SINGULARITY_CACHEDIR
         mkdir -p $NXF_SINGULARITY_LIBRARYDIR
 
-    - name: Conda setup
-      if: contains(inputs.profile, 'conda')
-      uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
-      with:
-        auto-update-conda: true
-        conda-solver: libmamba
-        channels: conda-forge
-        channel-priority: strict
-        conda-remove-defaults: true
-
     - name: Run nf-test
       shell: bash
       env:
