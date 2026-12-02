@@ -16,7 +16,7 @@
                     "sratools": "3.2.1"
                 },
                 "Workflow": {
-                    "Sage-Bionetworks-Workflows/nf-sra2fastq": "v1.0.0dev"
+                    "Sage-Bionetworks-Workflows/nf-sra2fastq": "v0.1.0"
                 }
             },
             [
