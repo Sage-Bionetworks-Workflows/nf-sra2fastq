@@ -1,7 +1,0 @@
-contact_links:
-  - name: Join nf-core
-    url: https://nf-co.re/join
-    about: Please join the nf-core community here
-  - name: "Slack #sra2fastq channel"
-    url: https://nfcore.slack.com/channels/sra2fastq
-    about: Discussion about the Sage-Bionetworks-Workflows/nf-sra2fastq pipeline
